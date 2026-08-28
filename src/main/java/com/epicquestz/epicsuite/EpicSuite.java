@@ -56,8 +56,7 @@ public final class EpicSuite extends JavaPlugin {
         registerListeners();
         registerCommands();
 
-        final long delay = getConfig().getLong("autobroadcast.delay");
-        getServer().getScheduler().runTaskTimer(this, new BroadcastTask(this), 0L, 20 * 60 * delay);
+        getServer().getScheduler().runTaskTimer(this, new BroadcastTask(this), 0L, 20 * 60); // The task itself keeps track of the configured delay.
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.epicquestz.epicsuite.scoreboard;
 
 import com.epicquestz.epicsuite.EpicSuite;
+import com.epicquestz.epicsuite.events.ConfigurationReloadEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.luckperms.api.LuckPerms;
@@ -112,6 +113,15 @@ public class TablistSorter implements Listener {
 
     public void removePlayers() {
         Bukkit.getOnlinePlayers().forEach(this::removePlayer);
+    }
+
+    @EventHandler
+    public void onReload(final ConfigurationReloadEvent event) {
+        removePlayers();
+        teams.values().forEach(Team::unregister);
+        teams.clear();
+        init(getSortableTeams());
+        addPlayers();
     }
 
     @EventHandler

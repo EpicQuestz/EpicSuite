@@ -27,9 +27,11 @@ public final class BroadcastTask implements Runnable {
     private static final Component PREFIX =
         miniMessage().deserialize("<dark_gray>[<dark_red>Epic<dark_green>Questz<dark_gray>]");
     private static final String MESSAGES_PATH = "autobroadcast.messages";
+    private static final String DELAY_PATH = "autobroadcast.delay";
 
     private final EpicSuite plugin;
     private int index;
+    private int minutesWaited;
 
     public BroadcastTask(final EpicSuite plugin) {
         this.plugin = plugin;
@@ -37,7 +39,11 @@ public final class BroadcastTask implements Runnable {
 
     @Override
     public void run() {
-        // Read straight from the live configuration so /epicsuite reload takes effect without restarting the task.
+        // Ticks once a minute and reads the delay and the messages straight from the live configuration,
+        // so /epicsuite reload takes effect without rescheduling the task.
+        if (++minutesWaited < plugin.getConfig().getLong(DELAY_PATH)) return;
+        minutesWaited = 0;
+
         final List<String> messages = plugin.getConfig().getStringList(MESSAGES_PATH);
         if (messages.isEmpty() || Bukkit.getOnlinePlayers().isEmpty()) return;
 
