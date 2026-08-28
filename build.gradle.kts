@@ -13,9 +13,10 @@ version = pluginVersion
 
 val cloudVersion = "2.0.0"
 val cloudAnnotationsVersion = "2.1.0"
-val paperVersion = "1.20.4-R0.1-SNAPSHOT"
+val paperVersion = "1.21.11-R0.1-SNAPSHOT"
 val votifierVersion = "nuvotifier-2.7.3"
-val luckpermsVersion = "5.4"
+val luckpermsVersion = "5.5"
+val junitVersion = "6.1.3"
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -33,6 +34,11 @@ dependencies {
     compileOnly("io.papermc.paper:paper-api:$paperVersion")
     compileOnly(":$votifierVersion") // https://github.com/NuVotifier/NuVotifier/issues/237
     compileOnly("net.luckperms:api:$luckpermsVersion")
+
+    testImplementation("io.papermc.paper:paper-api:$paperVersion")
+    testImplementation(platform("org.junit:junit-bom:$junitVersion"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 spotless {
@@ -69,9 +75,13 @@ tasks {
         }
     }
 
+    test {
+        useJUnitPlatform()
+    }
+
     withType<JavaCompile>().configureEach {
         options.encoding = "UTF-8"
-        options.release = 17
+        options.release = 21
     }
 }
 

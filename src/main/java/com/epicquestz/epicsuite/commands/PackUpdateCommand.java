@@ -4,112 +4,75 @@ import com.epicquestz.epicsuite.EpicSuite;
 import com.epicquestz.epicsuite.resourcepack.PackTracker;
 import com.epicquestz.epicsuite.resourcepack.PackValidator;
 import com.epicquestz.epicsuite.resourcepack.ResourcePack;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
-import org.bukkit.configuration.Configuration;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
-import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.CommandDescription;
 import org.incendo.cloud.annotations.Permission;
+import org.incendo.cloud.paper.util.sender.ConsoleSource;
 
-public class PackUpdateCommand {
+import java.io.IOException;
+import java.util.logging.Level;
+
+public record PackUpdateCommand(EpicSuite plugin) {
 
     private static final String PACK_UPDATE_PATH = "packupdate";
     private static final String RESOURCE_PACK_PATH = "resourcepacks";
 
-    private final EpicSuite plugin;
-
-    public PackUpdateCommand(final EpicSuite plugin) {
-        this.plugin = plugin;
-    }
-
     @Command("epicsuite packupdate|updatepack <pack> <hash>")
     @Permission(value = {"epicsuite.command", "epicsuite.packupdate"}, mode = Permission.Mode.ALL_OF)
     @CommandDescription("Update and applies resource pack changes")
-    public void onPackUpdate(final CommandSender commandSender, @Argument("pack") final ResourcePack resourcePack, @Argument("hash") final String hash) {
-        if (!(commandSender instanceof ConsoleCommandSender)) {
-            commandSender.sendMessage("§cYou must be a console to execute this command.");
+    public void onPackUpdate(final ConsoleSource source, @Argument("pack") final ResourcePack resourcePack, @Argument("hash") final String hash) {
+        final ConsoleCommandSender sender = source.source();
+
+        final ConfigurationSection packUpdate = plugin.getConfig().getConfigurationSection(PACK_UPDATE_PATH);
+        if (packUpdate == null || !packUpdate.getBoolean("enabled")) {
+            sender.sendMessage(error("Pack updates are disabled. Please enable them in the config or manually update your resource pack configuration."));
             return;
         }
 
-        // Sanity check: does the configuration exist and is the update feature enabled?
-        final ConfigurationSection packUpdateSection = plugin.getConfig().getConfigurationSection(PACK_UPDATE_PATH);
-        if (packUpdateSection == null) return;
-
-        if (!packUpdateSection.getBoolean("enabled")) {
-            commandSender.sendMessage("§cPack updates are disabled. Please enable them in the config or manually update your resource pack configuration.");
-            return;
-        }
-
-        final String baseUrl = packUpdateSection.getString("baseurl");
+        final String baseUrl = packUpdate.getString("baseurl");
         if (baseUrl == null) {
-            commandSender.sendMessage("§cNo base url is set. Please set one in the config or manually update your resource pack configuration.");
+            sender.sendMessage(error("No base url is set. Please set one in the config or manually update your resource pack configuration."));
             return;
         }
 
-        // Check if pack is valid
         try {
             if (!PackValidator.isValid(baseUrl, hash)) {
-                commandSender.sendMessage("§cThe hash you provided is invalid. Please provide a hash corresponding to the pack.");
+                sender.sendMessage(error("The hash you provided is invalid. Please provide a hash corresponding to the pack."));
                 return;
             }
-        } catch (Exception exception) {
-            commandSender.sendMessage("§cFailed to verify the resource pack.");
-            plugin.getLogger().warning(exception.getMessage());
+        } catch (final IOException | InterruptedException exception) {
+            if (exception instanceof InterruptedException) Thread.currentThread().interrupt();
+            sender.sendMessage(error("Failed to verify the resource pack."));
+            plugin.getLogger().log(Level.WARNING, "Failed to verify resource pack " + hash, exception);
             return;
         }
 
-        // Remember the old hash of the pack to update
-        String oldUrl = resourcePack.getUrl();
-        String oldHash = resourcePack.getHash();
-
-        // Update resource pack information
         resourcePack.setUrl(baseUrl + "/" + hash + ".zip");
         resourcePack.setHash(hash);
 
-        boolean updated = false;
+        final String path = RESOURCE_PACK_PATH + "." + resourcePack.getKey();
+        plugin.getConfig().set(path + ".url", resourcePack.getUrl());
+        plugin.getConfig().set(path + ".hash", resourcePack.getHash());
+        plugin.saveConfig();
+        sender.sendMessage(Component.text("Successfully updated resource pack configuration.", NamedTextColor.GREEN));
 
-        // Update resource pack configuration
-        final Configuration configuration = plugin.getConfig();
-        if (configuration.isConfigurationSection(RESOURCE_PACK_PATH)) {
-            final ConfigurationSection configurationSection = configuration.getConfigurationSection(RESOURCE_PACK_PATH);
-            if (configurationSection != null) {
-                for (final String key : configurationSection.getKeys(false)) {
-                    if (key.equalsIgnoreCase(resourcePack.getKey())) {
-                        configuration.set(RESOURCE_PACK_PATH + "." + key + ".url", resourcePack.getUrl());
-                        configuration.set(RESOURCE_PACK_PATH + "." + key + ".hash", resourcePack.getHash());
-                        plugin.saveConfig();
-                        commandSender.sendMessage("§aSuccessfully updated resource pack configuration.");
-                        updated = true;
-                        break;
-                    }
-                }
+        // Push the new pack to everyone currently using the old one.
+        for (final Player player : Bukkit.getOnlinePlayers()) {
+            if (resourcePack.getKey().equals(PackTracker.getActivePack(player.getUniqueId()))) {
+                resourcePack.sendTo(player);
             }
         }
+    }
 
-        // Abort if resource pack configuration could not be updated and revert changes
-        if (!updated) {
-            commandSender.sendMessage("§cFailed to update resource pack configuration.");
-            resourcePack.setUrl(oldUrl);
-            resourcePack.setHash(oldHash);
-            return;
-        }
-
-        // Update resource pack for all players online
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            PlayerResourcePackStatusEvent.Status status = player.getResourcePackStatus();
-            if (status == PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED) {
-                final String oldPlayerHash = PackTracker.getLatestPack(player.getUniqueId());
-                if (oldPlayerHash != null && oldPlayerHash.equals(oldHash)) {
-                    player.setResourcePack(resourcePack.getUrl(), resourcePack.getHash());
-                    PackTracker.setLatestPack(player.getUniqueId(), hash);
-                }
-            }
-        }
+    private static Component error(final String message) {
+        return Component.text(message, NamedTextColor.RED);
     }
 
 }

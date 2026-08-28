@@ -1,27 +1,28 @@
 package com.epicquestz.epicsuite.commands;
 
 import com.epicquestz.epicsuite.EpicSuite;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.CommandSender;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.CommandDescription;
+import org.incendo.cloud.paper.util.sender.Source;
 
-public class VoteCommand {
+import static net.kyori.adventure.text.minimessage.MiniMessage.miniMessage;
+
+public record VoteCommand(EpicSuite plugin) {
 
     private static final String VOTE_LINKS_PATH = "votelinks";
 
-    private final EpicSuite plugin;
-
-    public VoteCommand(final EpicSuite plugin) {
-        this.plugin = plugin;
-    }
-
     @Command("vote")
     @CommandDescription("Sends you the urls for the voting sites")
-    public void onCommand(final CommandSender commandSender) {
-        commandSender.sendMessage("");
-        commandSender.sendMessage("§e§lVote for EpicQuestz at:");
-        plugin.getConfig().getStringList(VOTE_LINKS_PATH).forEach(voteLink -> commandSender.sendMessage("§8 ✹ §b" + voteLink));
-        commandSender.sendMessage("");
+    public void onCommand(final Source source) {
+        final CommandSender sender = source.source();
+        sender.sendMessage(Component.empty());
+        sender.sendMessage(miniMessage().deserialize("<yellow><bold>Vote for EpicQuestz at:"));
+        plugin.getConfig().getStringList(VOTE_LINKS_PATH).forEach(link -> sender.sendMessage(
+            Component.text(" ✹ ", NamedTextColor.DARK_GRAY).append(Component.text(link, NamedTextColor.AQUA))));
+        sender.sendMessage(Component.empty());
     }
 
 }

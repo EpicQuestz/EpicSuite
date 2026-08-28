@@ -1,65 +1,55 @@
 package com.epicquestz.epicsuite.autobroadcast;
 
-import com.epicquestz.epicsuite.events.ConfigurationReloadEvent;
+import com.epicquestz.epicsuite.EpicSuite;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
-import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
 
 import java.util.List;
 import java.util.regex.Pattern;
 
-public class BroadcastTask implements Runnable, Listener {
+import static net.kyori.adventure.text.minimessage.MiniMessage.miniMessage;
 
-    private static final Pattern DEFAULT_URL_PATTERN = Pattern.compile("(?:(https?)://)?([-\\w_.]+\\.\\w{2,})(/\\S*)?");
+public final class BroadcastTask implements Runnable {
+
+    private static final Pattern URL_PATTERN = Pattern.compile("(?:(https?)://)?([-\\w_.]+\\.\\w{2,})(/\\S*)?");
     private static final Pattern URL_SCHEME_PATTERN = Pattern.compile("^[a-z][a-z0-9+\\-.]*:");
 
-    public static final TextReplacementConfig URL_REPLACEMENT_CONFIG = TextReplacementConfig.builder()
-        .match(DEFAULT_URL_PATTERN)
+    private static final TextReplacementConfig CLICKABLE_URLS = TextReplacementConfig.builder()
+        .match(URL_PATTERN)
         .replacement(url -> {
-            String clickUrl = url.content();
-            if (!URL_SCHEME_PATTERN.matcher(clickUrl).find()) {
-                clickUrl = "http://" + clickUrl;
-            }
-            return url.clickEvent(ClickEvent.openUrl(clickUrl));
+            final String content = url.content();
+            return url.clickEvent(ClickEvent.openUrl(URL_SCHEME_PATTERN.matcher(content).find() ? content : "http://" + content));
         }).build();
 
-    private static final Component PREFIX = LegacyComponentSerializer.legacyAmpersand().deserialize("&8[&4Epic&2Questz&8]");
+    private static final Component PREFIX =
+        miniMessage().deserialize("<dark_gray>[<dark_red>Epic<dark_green>Questz<dark_gray>]");
     private static final String MESSAGES_PATH = "autobroadcast.messages";
 
-    private final FileConfiguration config;
-    private final List<String> messages;
+    private final EpicSuite plugin;
     private int index;
 
-    public BroadcastTask(final FileConfiguration config) {
-        this.config = config;
-        this.messages = config.getStringList(MESSAGES_PATH);
-        this.index = 0;
+    public BroadcastTask(final EpicSuite plugin) {
+        this.plugin = plugin;
     }
 
     @Override
     public void run() {
-        if (messages.size() >= 1 && Bukkit.getOnlinePlayers().size() >= 1) {
-            Bukkit.broadcast(Component.empty());
-            Bukkit.broadcast(PREFIX.append(Component.space()).append(LegacyComponentSerializer.legacyAmpersand().deserialize((messages.get(index))).replaceText(URL_REPLACEMENT_CONFIG).color(NamedTextColor.GREEN)));
-            Bukkit.broadcast(Component.empty());
-            if (index >= messages.size() - 1) {
-                index = 0;
-            } else {
-                index++;
-            }
-        }
+        // Read straight from the live configuration so /epicsuite reload takes effect without restarting the task.
+        final List<String> messages = plugin.getConfig().getStringList(MESSAGES_PATH);
+        if (messages.isEmpty() || Bukkit.getOnlinePlayers().isEmpty()) return;
+
+        index %= messages.size();
+        final Component message = miniMessage().deserialize(messages.get(index))
+            .replaceText(CLICKABLE_URLS)
+            .colorIfAbsent(NamedTextColor.GREEN);
+        index++;
+
+        Bukkit.broadcast(Component.empty());
+        Bukkit.broadcast(PREFIX.append(Component.space()).append(message));
+        Bukkit.broadcast(Component.empty());
     }
 
-    @EventHandler
-    public void onConfigReload(final ConfigurationReloadEvent event) {
-        messages.clear();
-        messages.addAll(config.getStringList(MESSAGES_PATH));
-        index = 0;
-    }
 }

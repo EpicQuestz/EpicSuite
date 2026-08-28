@@ -1,60 +1,79 @@
 package com.epicquestz.epicsuite.commands;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.Permission;
+import org.incendo.cloud.paper.util.sender.PlayerSource;
+import org.incendo.cloud.paper.util.sender.Source;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @Permission("epicsuite.chat.emojis")
 public class EmojiCommands {
 
+    private static final Map<String, String> EMOJIS = new LinkedHashMap<>();
+
+    static {
+        EMOJIS.put("shrug", "¯\\_(ツ)_/¯");
+        EMOJIS.put("tableflip", "(╯°□°）╯︵ ┻━┻");
+        EMOJIS.put("unflip", "┬─┬ ノ( ゜-゜ノ)");
+        EMOJIS.put("riot", "ヽ༼ຈل͜ຈ༽ﾉ RIOT ヽ༼ຈل͜ຈ༽ﾉ");
+        EMOJIS.put("lenny", "( ͡° ͜ʖ ͡°)");
+        EMOJIS.put("sad", "(ಥ﹏ಥ)");
+        EMOJIS.put("kawaii", "(づ｡◕‿‿◕｡)づ");
+    }
+
     @Command("emote|emotes|emoji|emojis")
     @Command("emote|emotes|emoji|emojis list")
-    public void onCommand(final CommandSender commandSender) {
-        commandSender.sendMessage("");
-        commandSender.sendMessage(" §e/shrug      §b¯\\_(ツ)_/¯");
-        commandSender.sendMessage(" §e/tableflip  §b(╯°□°）╯︵ ┻━┻");
-        commandSender.sendMessage(" §e/unflip     §b┬─┬ ノ( ゜-゜ノ)");
-        commandSender.sendMessage(" §e/riot       §bヽ༼ຈل͜ຈ༽ﾉ RIOT ヽ༼ຈل͜ຈ༽ﾉ\"");
-        commandSender.sendMessage(" §e/lenny      §b( ͡° ͜ʖ ͡°)");
-        commandSender.sendMessage(" §e/sad        §b(ಥ﹏ಥ)");
-        commandSender.sendMessage(" §e/kawaii     §b(づ｡◕‿‿◕｡)づ");
-        commandSender.sendMessage("");
+    public void onCommand(final Source source) {
+        final CommandSender sender = source.source();
+        sender.sendMessage(Component.empty());
+        EMOJIS.forEach((name, emoji) -> sender.sendMessage(
+            Component.text(" %-12s".formatted("/" + name), NamedTextColor.YELLOW)
+                .append(Component.text(emoji, NamedTextColor.AQUA))));
+        sender.sendMessage(Component.empty());
     }
 
     @Command("shrug")
-    public void onShrug(final Player player) {
-        player.chat("¯\\_(ツ)_/¯");
+    public void onShrug(final PlayerSource source) {
+        chat(source, "shrug");
     }
 
     @Command("tableflip")
-    public void onTableflip(final Player player) {
-        player.chat("(╯°□°）╯︵ ┻━┻");
+    public void onTableflip(final PlayerSource source) {
+        chat(source, "tableflip");
     }
 
     @Command("unflip")
-    public void onUnflip(final Player player) {
-        player.chat("┬─┬ ノ( ゜-゜ノ)");
+    public void onUnflip(final PlayerSource source) {
+        chat(source, "unflip");
     }
 
     @Command("riot")
-    public void onRiot(final Player player) {
-        player.chat("ヽ༼ຈل͜ຈ༽ﾉ RIOT ヽ༼ຈل͜ຈ༽ﾉ");
+    public void onRiot(final PlayerSource source) {
+        chat(source, "riot");
     }
 
     @Command("lenny")
-    public void onLenny(final Player player) {
-        player.chat("( ͡° ͜ʖ ͡°)");
+    public void onLenny(final PlayerSource source) {
+        chat(source, "lenny");
     }
 
     @Command("sad")
-    public void onSad(final Player player) {
-        player.chat("(ಥ﹏ಥ)");
+    public void onSad(final PlayerSource source) {
+        chat(source, "sad");
     }
 
     @Command("kawaii")
-    public void onKawaii(final Player player) {
-        player.chat("(づ｡◕‿‿◕｡)づ");
+    public void onKawaii(final PlayerSource source) {
+        chat(source, "kawaii");
+    }
+
+    private static void chat(final PlayerSource source, final String emoji) {
+        source.source().chat(EMOJIS.get(emoji));
     }
 
 }

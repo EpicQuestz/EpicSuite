@@ -3,7 +3,6 @@ package com.epicquestz.epicsuite.commands;
 import com.epicquestz.epicsuite.storage.StorageFile;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -14,68 +13,61 @@ import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.CommandDescription;
 import org.incendo.cloud.annotations.Permission;
-
-import java.util.Objects;
+import org.incendo.cloud.paper.util.sender.PlayerSource;
 
 @Permission("epicsuite.donatormessage")
-public class DonatorMessageCommands implements Listener {
-
-    private final StorageFile storage;
-
-    public DonatorMessageCommands(final StorageFile storage) {
-        this.storage = storage;
-    }
+public record DonatorMessageCommands(StorageFile storage) implements Listener {
 
     @Command("setjoinmessage <message>")
     @CommandDescription("Set your custom join message for when you join the server")
-    public void onSetJoinMessage(final Player player, @Argument("message") @Greedy final String message) {
-        if (message.contains(player.getName())) {
-            storage.setPlayerJoinMessage(player, message);
-            player.sendMessage("§dSet join message to: " + message);
-        } else {
-            player.sendMessage("§dJoin or leave messages must contain your name!");
+    public void onSetJoinMessage(final PlayerSource source, @Argument("message") @Greedy final String message) {
+        final Player player = source.source();
+        if (!message.contains(player.getName())) {
+            player.sendMessage(Component.text("Join or leave messages must contain your name!", NamedTextColor.LIGHT_PURPLE));
+            return;
         }
+        storage.setPlayerJoinMessage(player, message);
+        player.sendMessage(Component.text("Set join message to: " + message, NamedTextColor.LIGHT_PURPLE));
     }
 
     @Command("deljoinmessage")
     @CommandDescription("Delete your custom join message")
-    public void onDelJoinMessage(final Player player) {
-        storage.deletePlayerJoinMessage(player);
-        player.sendMessage("§dRemoved join message.");
+    public void onDelJoinMessage(final PlayerSource source) {
+        storage.deletePlayerJoinMessage(source.source());
+        source.source().sendMessage(Component.text("Removed join message.", NamedTextColor.LIGHT_PURPLE));
     }
 
     @Command("setleavemessage <message>")
-    @CommandDescription("Set your custom leave message for when you join the server")
-    public void onSetLeaveMessage(final Player player, @Argument("message") @Greedy final String message) {
-        if (message.contains(player.getName())) {
-            storage.setPlayerLeaveMessage(player, message);
-            player.sendMessage("§dSet leave message to: " + message);
-        } else {
-            player.sendMessage("§dJoin or leave messages must contain your name!");
+    @CommandDescription("Set your custom leave message for when you leave the server")
+    public void onSetLeaveMessage(final PlayerSource source, @Argument("message") @Greedy final String message) {
+        final Player player = source.source();
+        if (!message.contains(player.getName())) {
+            player.sendMessage(Component.text("Join or leave messages must contain your name!", NamedTextColor.LIGHT_PURPLE));
+            return;
         }
+        storage.setPlayerLeaveMessage(player, message);
+        player.sendMessage(Component.text("Set leave message to: " + message, NamedTextColor.LIGHT_PURPLE));
     }
 
     @Command("delleavemessage")
     @CommandDescription("Delete your custom leave message")
-    public void onDelLeaveMessage(final Player player) {
-        storage.deletePlayerLeaveMessage(player);
-        player.sendMessage("§dRemoved leave message.");
+    public void onDelLeaveMessage(final PlayerSource source) {
+        storage.deletePlayerLeaveMessage(source.source());
+        source.source().sendMessage(Component.text("Removed leave message.", NamedTextColor.LIGHT_PURPLE));
     }
 
     @EventHandler
     public void onJoin(final PlayerJoinEvent event) {
-        event.joinMessage(null);
         final Player player = event.getPlayer();
         final String message = storage.getPlayerJoinMessage(player);
-        Bukkit.broadcast(Component.text(Objects.requireNonNullElseGet(message, () -> player.getName() + " has joined the server.")).color(NamedTextColor.GRAY));
+        event.joinMessage(Component.text(message != null ? message : player.getName() + " has joined the server.", NamedTextColor.GRAY));
     }
 
     @EventHandler
     public void onQuit(final PlayerQuitEvent event) {
-        event.quitMessage(null);
         final Player player = event.getPlayer();
         final String message = storage.getPlayerLeaveMessage(player);
-        Bukkit.broadcast(Component.text(Objects.requireNonNullElseGet(message, () -> player.getName() + " has left the server.")).color(NamedTextColor.DARK_GRAY));
+        event.quitMessage(Component.text(message != null ? message : player.getName() + " has left the server.", NamedTextColor.DARK_GRAY));
     }
 
 }

@@ -1,6 +1,6 @@
 name: EpicSuite
 version: '$version'
-api-version: 1.13
+api-version: 1.21
 main: com.epicquestz.epicsuite.EpicSuite
 authors: [StealWonders]
 description: An essential suite of commands & features for the EpicQuestz server.

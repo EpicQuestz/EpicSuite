@@ -1,27 +1,28 @@
 package com.epicquestz.epicsuite.commands;
 
 import com.epicquestz.epicsuite.EpicSuite;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.CommandSender;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.CommandDescription;
+import org.incendo.cloud.paper.util.sender.Source;
 
-public class DonateCommand {
+import static net.kyori.adventure.text.minimessage.MiniMessage.miniMessage;
+
+public record DonateCommand(EpicSuite plugin) {
 
     private static final String DONATION_URL_PATH = "donationurl";
 
-    private final EpicSuite plugin;
-
-    public DonateCommand(final EpicSuite plugin) {
-        this.plugin = plugin;
-    }
-
     @Command("donate|donation")
     @CommandDescription("Sends you the url to the donation page")
-    public void onCommand(final CommandSender commandSender) {
-        commandSender.sendMessage("");
-        commandSender.sendMessage("§e§lSupport us on:");
-        commandSender.sendMessage("§8 ✹ §b" + plugin.getConfig().getString(DONATION_URL_PATH));
-        commandSender.sendMessage("");
+    public void onCommand(final Source source) {
+        final CommandSender sender = source.source();
+        sender.sendMessage(Component.empty());
+        sender.sendMessage(miniMessage().deserialize("<yellow><bold>Support us on:"));
+        sender.sendMessage(Component.text(" ✹ ", NamedTextColor.DARK_GRAY)
+            .append(Component.text(plugin.getConfig().getString(DONATION_URL_PATH, ""), NamedTextColor.AQUA)));
+        sender.sendMessage(Component.empty());
     }
 
 }

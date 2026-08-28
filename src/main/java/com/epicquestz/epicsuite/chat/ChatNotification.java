@@ -1,34 +1,32 @@
 package com.epicquestz.epicsuite.chat;
 
-import com.epicquestz.epicsuite.EpicSuite;
+import com.epicquestz.epicsuite.storage.StorageFile;
+import io.papermc.paper.event.player.AsyncChatEvent;
+import net.kyori.adventure.sound.Sound;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 
-import java.util.UUID;
+import java.util.Locale;
 
-public class ChatNotification implements Listener {
+/**
+ * Plays a sound for subscribed players whenever their name is mentioned in chat.
+ */
+public record ChatNotification(StorageFile storage) implements Listener {
 
-    private final EpicSuite plugin;
+    private static final Sound PING = Sound.sound(org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, Sound.Source.PLAYER, 1f, 1f);
 
-    public ChatNotification(final EpicSuite plugin) {
-        this.plugin = plugin;
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onChat(final AsyncPlayerChatEvent event) {
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onChat(final AsyncChatEvent event) {
+        final String message = PlainTextComponentSerializer.plainText().serialize(event.message()).toLowerCase(Locale.ROOT);
         for (final Player player : Bukkit.getOnlinePlayers()) {
-            if (event.getPlayer() != player) {
-                if (event.getMessage().toLowerCase().contains(player.getName().toLowerCase())) {
-                    if (isSubscriber(player.getUniqueId())) {
-                        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1, 1);
-                    }
-                }
+            if (player.equals(event.getPlayer())) continue;
+            if (message.contains(player.getName().toLowerCase(Locale.ROOT)) && storage.isSubscriber(player.getUniqueId())) {
+                player.playSound(PING);
             }
         }
     }
@@ -36,20 +34,8 @@ public class ChatNotification implements Listener {
     @EventHandler
     public void onJoin(final PlayerJoinEvent event) {
         if (!event.getPlayer().hasPlayedBefore()) {
-            addSubscriber(event.getPlayer().getUniqueId());
+            storage.addSubscriber(event.getPlayer().getUniqueId());
         }
-    }
-
-    public void addSubscriber(final UUID uuid) {
-        plugin.getStorageFile().addSubscriber(uuid);
-    }
-
-    public void removeSubscriber(final UUID uuid) {
-        plugin.getStorageFile().removeSubscriber(uuid);
-    }
-
-    public boolean isSubscriber(final UUID uuid) {
-        return plugin.getStorageFile().isSubscriber(uuid);
     }
 
 }

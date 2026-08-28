@@ -1,30 +1,15 @@
 package com.epicquestz.epicsuite.scoreboard;
 
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.luckperms.api.model.group.Group;
-import org.bukkit.ChatColor;
 
-public class TablistTeam {
+public record TablistTeam(Group group, int priority, NamedTextColor color) {
 
-    private final Group group;
-    private final int priority;
-    private final ChatColor color;
-
-    public TablistTeam(final Group group, final int priority, final ChatColor color) {
-        this.group = group;
-        this.priority = priority;
-        this.color = color;
-    }
-
-    public Group getGroup() {
-        return group;
-    }
-
-    public int getPriority() {
-        return priority;
-    }
-
-    public ChatColor getColor() {
-        return color;
+    /**
+     * Name of the backing scoreboard team. The tab list sorts teams alphabetically, hence the priority prefix.
+     */
+    public String teamName() {
+        return priority + "_" + group.getName();
     }
 
 }

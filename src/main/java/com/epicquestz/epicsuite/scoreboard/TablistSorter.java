@@ -1,13 +1,14 @@
 package com.epicquestz.epicsuite.scoreboard;
 
 import com.epicquestz.epicsuite.EpicSuite;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.luckperms.api.LuckPerms;
 import net.luckperms.api.event.EventBus;
 import net.luckperms.api.event.log.LogPublishEvent;
 import net.luckperms.api.event.user.track.UserTrackEvent;
 import net.luckperms.api.model.group.Group;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -18,70 +19,66 @@ import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 
 public class TablistSorter implements Listener {
 
     private static final String SORTABLE_GROUPS_PATH_ROOT = "groups";
 
     private final EpicSuite plugin;
+    private final LuckPerms luckPermsApi;
     private final Scoreboard scoreboard;
-    private final HashMap<TablistTeam, Team> teams = new HashMap<>();
+    private final Map<TablistTeam, Team> teams = new HashMap<>();
 
     public TablistSorter(final EpicSuite plugin, final LuckPerms luckPermsApi) {
         this.plugin = plugin;
+        this.luckPermsApi = luckPermsApi;
         this.scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
 
         final EventBus eventBus = luckPermsApi.getEventBus();
         eventBus.subscribe(LogPublishEvent.class, event -> event.setCancelled(true));
         eventBus.subscribe(UserTrackEvent.class, this::onRankUpdate);
 
-        getSortableTeams();
         init(getSortableTeams());
     }
 
-    private void init(final ArrayList<TablistTeam> tablistTeams) {
+    private void init(final List<TablistTeam> tablistTeams) {
         for (final TablistTeam tablistTeam : tablistTeams) {
-            final String name = tablistTeam.getPriority() + "_" + tablistTeam.getGroup().getName();
-
-            Team team = scoreboard.getTeam(name);
-            if (team != null) {
-                team.unregister();
+            final Team existing = scoreboard.getTeam(tablistTeam.teamName());
+            if (existing != null) {
+                existing.unregister();
             }
 
-            team = scoreboard.registerNewTeam(tablistTeam.getPriority() + "_" + tablistTeam.getGroup().getName());
-            team.setColor(tablistTeam.getColor());
+            final Team team = scoreboard.registerNewTeam(tablistTeam.teamName());
+            team.color(tablistTeam.color());
             teams.put(tablistTeam, team);
 
-            plugin.getLogger().info("Registering group " + tablistTeam.getColor() + tablistTeam.getGroup().getName() + ChatColor.RESET + " ...");
+            plugin.getComponentLogger().info(Component.text("Registering group ")
+                .append(Component.text(tablistTeam.group().getName(), tablistTeam.color())));
         }
     }
 
-    public ArrayList<TablistTeam> getSortableTeams() {
-        if (plugin.getConfig().isSet(SORTABLE_GROUPS_PATH_ROOT)) {
+    public List<TablistTeam> getSortableTeams() {
+        final ConfigurationSection section = plugin.getConfig().getConfigurationSection(SORTABLE_GROUPS_PATH_ROOT);
+        if (section == null) return List.of();
 
-            final ConfigurationSection configurationSection = plugin.getConfig().getConfigurationSection(SORTABLE_GROUPS_PATH_ROOT);
-
-            final ArrayList<TablistTeam> sortableTeams = new ArrayList<>();
-            if (configurationSection == null) return sortableTeams;
-
-            for (final String group : configurationSection.getKeys(false)) {
-
-                final String SORTABLE_GROUPS_PATH_PRIORITY = group + ".priority";
-                final String SORTABLE_GROUPS_PATH_COLOR =  group + ".color";
-
-                final int priority = configurationSection.isSet(SORTABLE_GROUPS_PATH_PRIORITY) ? configurationSection.getInt(SORTABLE_GROUPS_PATH_PRIORITY) : 0;
-                final ChatColor color = configurationSection.isSet(SORTABLE_GROUPS_PATH_COLOR) ? ChatColor.valueOf(configurationSection.getString(SORTABLE_GROUPS_PATH_COLOR)) : ChatColor.WHITE;
-
-                final Group luckGroup = plugin.getLuckPermsApi().getGroupManager().getGroup(group);
-                if (luckGroup != null) {
-                    final TablistTeam team = new TablistTeam(luckGroup, priority, color);
-                    sortableTeams.add(team);
-                }
-            }
-            return sortableTeams;
+        final List<TablistTeam> sortableTeams = new ArrayList<>();
+        for (final String groupName : section.getKeys(false)) {
+            final Group group = luckPermsApi.getGroupManager().getGroup(groupName);
+            if (group == null) continue;
+            sortableTeams.add(new TablistTeam(group, section.getInt(groupName + ".priority"), color(section.getString(groupName + ".color"))));
         }
-        return new ArrayList<>();
+        return sortableTeams;
+    }
+
+    private static NamedTextColor color(final String name) {
+        if (name == null) return NamedTextColor.WHITE;
+        return Objects.requireNonNullElse(NamedTextColor.NAMES.value(name.toLowerCase(Locale.ROOT)), NamedTextColor.WHITE);
     }
 
     private void onRankUpdate(final UserTrackEvent event) {
@@ -92,29 +89,15 @@ public class TablistSorter implements Listener {
     }
 
     private void addPlayer(final Player player) {
-        TablistTeam team = null;
-        for (final TablistTeam tablistTeam : teams.keySet()) {
-
-            if (player.hasPermission("group." + tablistTeam.getGroup().getName())) {
-                if (team != null) {
-                    if (team.getPriority() > tablistTeam.getPriority()) {
-                        team = tablistTeam;
-                    }
-                } else {
-                    team = tablistTeam;
-                }
-            }
-        }
-        if (team != null) {
-            teams.get(team).addEntry(player.getName());
-        }
+        teams.keySet().stream()
+            .filter(team -> player.hasPermission("group." + team.group().getName()))
+            .min(Comparator.comparingInt(TablistTeam::priority))
+            .ifPresent(team -> teams.get(team).addEntry(player.getName()));
     }
 
     private void removePlayer(final Player player) {
         for (final Team team : teams.values()) {
-            if (team.getEntries().contains(player.getName())) {
-                team.removeEntry(player.getName());
-            }
+            team.removeEntry(player.getName());
         }
     }
 

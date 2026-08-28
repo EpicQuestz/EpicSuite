@@ -4,25 +4,28 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Remembers which resource pack each player has loaded, so pack updates are only pushed to the players using it.
+ */
 public class PackTracker implements Listener {
 
-    private static final Map<UUID, String> PACK_TRACKER = new HashMap<>();
+    private static final Map<UUID, String> ACTIVE_PACKS = new ConcurrentHashMap<>();
 
-    public static void setLatestPack(final UUID uuid, final String hash) {
-        PACK_TRACKER.put(uuid, hash);
+    public static void setActivePack(final UUID uuid, final String key) {
+        ACTIVE_PACKS.put(uuid, key);
     }
 
-    public static String getLatestPack(final UUID uuid) {
-        return PACK_TRACKER.get(uuid);
+    public static String getActivePack(final UUID uuid) {
+        return ACTIVE_PACKS.get(uuid);
     }
 
     @EventHandler
     public void onQuit(final PlayerQuitEvent event) {
-        PACK_TRACKER.remove(event.getPlayer().getUniqueId());
+        ACTIVE_PACKS.remove(event.getPlayer().getUniqueId());
     }
 
 }
