@@ -21,10 +21,14 @@ public class EmojiCommands {
         EMOJIS.put("shrug", "¯\\_(ツ)_/¯");
         EMOJIS.put("tableflip", "(╯°□°）╯︵ ┻━┻");
         EMOJIS.put("unflip", "┬─┬ ノ( ゜-゜ノ)");
-        EMOJIS.put("riot", "ヽ༼ຈل͜ຈ༽ﾉ RIOT ヽ༼ຈل͜ຈ༽ﾉ");
+        EMOJIS.put("riot", "ヽ(ﾟдﾟ)ノ RIOT ヽ(ﾟдﾟ)ノ");
         EMOJIS.put("lenny", "( ͡° ͜ʖ ͡°)");
         EMOJIS.put("sad", "(ಥ﹏ಥ)");
         EMOJIS.put("kawaii", "(づ｡◕‿‿◕｡)づ");
+        EMOJIS.put("yay", "＼(^o^)／");
+        EMOJIS.put("wave", "( ﾟ◡ﾟ)/");
+        EMOJIS.put("stare", "ಠ_ಠ");
+        EMOJIS.put("dance", "┏(・o･)┛♪");
     }
 
     @Command("emote|emotes|emoji|emojis")
@@ -71,6 +75,26 @@ public class EmojiCommands {
     @Command("kawaii")
     public void onKawaii(final PlayerSource source) {
         chat(source, "kawaii");
+    }
+
+    @Command("yay")
+    public void onYay(final PlayerSource source) {
+        chat(source, "yay");
+    }
+
+    @Command("wave")
+    public void onWave(final PlayerSource source) {
+        chat(source, "wave");
+    }
+
+    @Command("stare")
+    public void onStare(final PlayerSource source) {
+        chat(source, "stare");
+    }
+
+    @Command("dance")
+    public void onDance(final PlayerSource source) {
+        chat(source, "dance");
     }
 
     private static void chat(final PlayerSource source, final String emoji) {
