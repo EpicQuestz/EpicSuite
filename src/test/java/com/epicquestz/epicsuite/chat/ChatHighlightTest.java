@@ -36,6 +36,7 @@ class ChatHighlightTest {
     @Test
     void keepsTheMessageItself() {
         assertEquals("hey Steal", plainText("hey Steal", "Steal"));
+        assertEquals("STEAL!", plainText("STEAL!", "Steal"), "the spelling the player typed survives, signature and all");
     }
 
     private static Component replace(final String message, final String name) {
