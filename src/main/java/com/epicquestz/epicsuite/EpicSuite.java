@@ -19,6 +19,7 @@ import com.epicquestz.epicsuite.commands.VoteCommand;
 import com.epicquestz.epicsuite.resourcepack.PackTracker;
 import com.epicquestz.epicsuite.scoreboard.TablistSorter;
 import com.epicquestz.epicsuite.storage.StorageFile;
+import com.epicquestz.epicsuite.tablist.AfkTracker;
 import com.epicquestz.epicsuite.tablist.TablistHandler;
 import com.epicquestz.epicsuite.vote.VoteListener;
 import net.luckperms.api.LuckPerms;
@@ -37,6 +38,7 @@ public final class EpicSuite extends JavaPlugin {
     private TablistSorter tablistSorter;
     private ResourcePackCommand resourcePackCommand;
     private DonatorMessageCommands donatorMessageCommands;
+    private AfkTracker afkTracker;
 
     @Override
     public void onEnable() {
@@ -52,17 +54,22 @@ public final class EpicSuite extends JavaPlugin {
         tablistSorter.addPlayers(); // Adds players that are already on the server (on reload).
         resourcePackCommand = new ResourcePackCommand(this);
         donatorMessageCommands = new DonatorMessageCommands(storageFile);
+        afkTracker = new AfkTracker(this);
 
         registerListeners();
         registerCommands();
 
         getServer().getScheduler().runTaskTimer(this, new BroadcastTask(this), 0L, 20 * 60); // The task itself keeps track of the configured delay.
+        getServer().getScheduler().runTaskTimer(this, afkTracker, 0L, 20 * 10); // Checks for idle players every ten seconds.
     }
 
     @Override
     public void onDisable() {
         if (tablistSorter != null) {
             tablistSorter.removePlayers(); // Removes players that are still on the server (on reload).
+        }
+        if (afkTracker != null) {
+            afkTracker.clear();
         }
     }
 
@@ -74,6 +81,7 @@ public final class EpicSuite extends JavaPlugin {
         register(new PackTracker());
         register(tablistSorter);
         register(new TablistHandler(this));
+        register(afkTracker);
 
         if (getServer().getPluginManager().getPlugin("Votifier") != null) {
             register(new VoteListener());

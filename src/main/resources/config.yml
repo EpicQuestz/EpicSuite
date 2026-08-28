@@ -24,6 +24,10 @@ tablist:
   header: "\n <dark_green>Epic<dark_red>Questz\n<gray>Welcome to the server <player>.\n"
   footer: "\n   <gray>Visit our website at www.epicquestz.com   \n "
 
+# Marks players as AFK in the tab list once they have been idle for this many minutes. Set to 0 to disable.
+afk:
+  timeout: 5
+
 groups:
   creator:
     priority: 1
