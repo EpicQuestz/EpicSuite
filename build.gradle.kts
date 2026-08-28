@@ -51,8 +51,8 @@ spotless {
 
 tasks {
     shadowJar {
-        relocate("co.aikar.commands", "de.stealwonders.epicsuite.libs.acf")
-        relocate("co.aikar.locales", "de.stealwonders.epicsuite.libs.locales")
+        relocate("co.aikar.commands", "com.epicquestz.epicsuite.libs.acf")
+        relocate("co.aikar.locales", "com.epicquestz.epicsuite.libs.locales")
     }
 
     build {
