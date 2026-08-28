@@ -8,6 +8,7 @@ import com.epicquestz.epicsuite.commands.ChatClearCommand;
 import com.epicquestz.epicsuite.commands.DonateCommand;
 import com.epicquestz.epicsuite.commands.DonatorMessageCommands;
 import com.epicquestz.epicsuite.commands.EmojiCommands;
+import com.epicquestz.epicsuite.commands.MapCommand;
 import com.epicquestz.epicsuite.commands.NotificationCommand;
 import com.epicquestz.epicsuite.commands.PackUpdateCommand;
 import com.epicquestz.epicsuite.commands.PerksCommand;
@@ -98,6 +99,7 @@ public final class EpicSuite extends JavaPlugin {
         annotationParser.parse(new DonateCommand(this));
         annotationParser.parse(donatorMessageCommands);
         annotationParser.parse(new EmojiCommands());
+        annotationParser.parse(new MapCommand(this));
         annotationParser.parse(new NotificationCommand(storageFile));
         annotationParser.parse(new PackUpdateCommand(this));
         annotationParser.parse(new PerksCommand(this));
