@@ -1,15 +1,11 @@
 package com.epicquestz.epicsuite.commands;
 
-import co.aikar.commands.BaseCommand;
-import co.aikar.commands.annotation.CommandAlias;
-import co.aikar.commands.annotation.Default;
-import co.aikar.commands.annotation.Description;
 import com.epicquestz.epicsuite.EpicSuite;
 import org.bukkit.command.CommandSender;
+import org.incendo.cloud.annotations.Command;
+import org.incendo.cloud.annotations.CommandDescription;
 
-@CommandAlias("vote")
-@Description("Sends you the urls for the voting sites")
-public class VoteCommand extends BaseCommand {
+public class VoteCommand {
 
     private static final String VOTE_LINKS_PATH = "votelinks";
 
@@ -19,7 +15,8 @@ public class VoteCommand extends BaseCommand {
         this.plugin = plugin;
     }
 
-    @Default
+    @Command("vote")
+    @CommandDescription("Sends you the urls for the voting sites")
     public void onCommand(final CommandSender commandSender) {
         commandSender.sendMessage("");
         commandSender.sendMessage("§e§lVote for EpicQuestz at:");

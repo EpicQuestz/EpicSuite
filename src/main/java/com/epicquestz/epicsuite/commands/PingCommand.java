@@ -1,22 +1,16 @@
 package com.epicquestz.epicsuite.commands;
 
-import co.aikar.commands.BaseCommand;
-import co.aikar.commands.annotation.CommandAlias;
-import co.aikar.commands.annotation.CommandCompletion;
-import co.aikar.commands.annotation.Default;
-import co.aikar.commands.annotation.Description;
-import co.aikar.commands.annotation.Optional;
-import co.aikar.commands.bukkit.contexts.OnlinePlayer;
 import org.bukkit.entity.Player;
+import org.incendo.cloud.annotations.Argument;
+import org.incendo.cloud.annotations.Command;
+import org.incendo.cloud.annotations.CommandDescription;
 
-@CommandAlias("ping")
-@Description("Displays your or a players current server ping")
-public class PingCommand extends BaseCommand {
+public class PingCommand {
 
-    @Default
-    @CommandCompletion("@players")
-    public void onCommand(final Player player, @Optional final OnlinePlayer target) {
-        final String message = target != null ? "§d" + target.getPlayer().getName() + "'s ping is " +  target.getPlayer().spigot().getPing() + "ms" : "§dYour ping is " +  player.spigot().getPing() + "ms";
+    @Command("ping [target]")
+    @CommandDescription("Displays your or a players current server ping")
+    public void onCommand(final Player player, @Argument("target") final Player target) {
+        final String message = target != null ? "§d" + target.getName() + "'s ping is " + target.getPing() + "ms" : "§dYour ping is " + player.getPing() + "ms";
         player.sendMessage(message);
     }
 

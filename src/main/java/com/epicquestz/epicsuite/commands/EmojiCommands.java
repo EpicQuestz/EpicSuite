@@ -1,19 +1,15 @@
 package com.epicquestz.epicsuite.commands;
 
-import co.aikar.commands.BaseCommand;
-import co.aikar.commands.annotation.CommandAlias;
-import co.aikar.commands.annotation.CommandPermission;
-import co.aikar.commands.annotation.Default;
-import co.aikar.commands.annotation.Subcommand;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.incendo.cloud.annotations.Command;
+import org.incendo.cloud.annotations.Permission;
 
-@CommandAlias("emote|emotes|emoji|emojis")
-@CommandPermission("epicsuite.chat.emojis")
-public class EmojiCommands extends BaseCommand {
+public class EmojiCommands {
 
-    @Default
-    @Subcommand("list")
+    @Command("emote|emotes|emoji|emojis")
+    @Command("emote|emotes|emoji|emojis list")
+    @Permission("epicsuite.chat.emojis")
     public void onCommand(final CommandSender commandSender) {
         commandSender.sendMessage("");
         commandSender.sendMessage(" §e/shrug      §b¯\\_(ツ)_/¯");
@@ -26,37 +22,44 @@ public class EmojiCommands extends BaseCommand {
         commandSender.sendMessage("");
     }
 
-    @CommandAlias("shrug")
+    @Command("shrug")
+    @Permission("epicsuite.chat.emojis")
     public void onShrug(final Player player) {
         player.chat("¯\\_(ツ)_/¯");
     }
 
-    @CommandAlias("tableflip")
+    @Command("tableflip")
+    @Permission("epicsuite.chat.emojis")
     public void onTableflip(final Player player) {
         player.chat("(╯°□°）╯︵ ┻━┻");
     }
 
-    @CommandAlias("unflip")
+    @Command("unflip")
+    @Permission("epicsuite.chat.emojis")
     public void onUnflip(final Player player) {
         player.chat("┬─┬ ノ( ゜-゜ノ)");
     }
 
-    @CommandAlias("riot")
+    @Command("riot")
+    @Permission("epicsuite.chat.emojis")
     public void onRiot(final Player player) {
         player.chat("ヽ༼ຈل͜ຈ༽ﾉ RIOT ヽ༼ຈل͜ຈ༽ﾉ");
     }
 
-    @CommandAlias("lenny")
+    @Command("lenny")
+    @Permission("epicsuite.chat.emojis")
     public void onLenny(final Player player) {
         player.chat("( ͡° ͜ʖ ͡°)");
     }
 
-    @CommandAlias("sad")
+    @Command("sad")
+    @Permission("epicsuite.chat.emojis")
     public void onSad(final Player player) {
         player.chat("(ಥ﹏ಥ)");
     }
 
-    @CommandAlias("kawaii")
+    @Command("kawaii")
+    @Permission("epicsuite.chat.emojis")
     public void onKawaii(final Player player) {
         player.chat("(づ｡◕‿‿◕｡)づ");
     }

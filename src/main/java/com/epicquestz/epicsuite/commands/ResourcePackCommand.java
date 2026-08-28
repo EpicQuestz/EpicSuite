@@ -1,26 +1,27 @@
 package com.epicquestz.epicsuite.commands;
 
-import co.aikar.commands.BaseCommand;
-import co.aikar.commands.annotation.CommandAlias;
-import co.aikar.commands.annotation.CommandCompletion;
-import co.aikar.commands.annotation.Default;
-import co.aikar.commands.annotation.Description;
 import com.epicquestz.epicsuite.EpicSuite;
 import com.epicquestz.epicsuite.events.ConfigurationReloadEvent;
 import com.epicquestz.epicsuite.resourcepack.PackTracker;
 import com.epicquestz.epicsuite.resourcepack.ResourcePack;
+import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.Configuration;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.incendo.cloud.annotations.Argument;
+import org.incendo.cloud.annotations.Command;
+import org.incendo.cloud.annotations.CommandDescription;
+import org.incendo.cloud.annotations.parser.Parser;
+import org.incendo.cloud.annotations.suggestion.Suggestions;
+import org.incendo.cloud.context.CommandContext;
+import org.incendo.cloud.context.CommandInput;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@CommandAlias("resourcepack|rp|texturepack")
-@Description("Opens the resource pack download popup")
-public class ResourcePackCommand extends BaseCommand implements Listener {
+public class ResourcePackCommand implements Listener {
 
     private static final String CONFIGURATION_ROOT = "resourcepacks";
 
@@ -32,12 +33,28 @@ public class ResourcePackCommand extends BaseCommand implements Listener {
         loadResourcePacks();
     }
 
-    @Default
-    @CommandCompletion("@resourcepack")
-    public void onCommand(final Player player, final ResourcePack resourcePack) {
+    @Command("resourcepack|rp|texturepack <pack>")
+    @CommandDescription("Opens the resource pack download popup")
+    public void onCommand(final Player player, @Argument("pack") final ResourcePack resourcePack) {
         player.setResourcePack(resourcePack.getUrl(), resourcePack.getHash());
         PackTracker.setLatestPack(player.getUniqueId(), resourcePack.getHash());
         player.sendMessage("§dPrompting resource pack download... If you don't see one make sure to enable server resource packs in your server list.");
+    }
+
+    @Parser(suggestions = "resourcepack")
+    public ResourcePack resourcePackParser(final CommandContext<CommandSender> context, final CommandInput input) {
+        final String key = input.readString();
+        for (final ResourcePack pack : resourcePacks) {
+            if (pack.getKey().equals(key)) {
+                return pack;
+            }
+        }
+        throw new IllegalArgumentException("This resource pack does not exist.");
+    }
+
+    @Suggestions("resourcepack")
+    public List<String> resourcePackSuggestions(final CommandContext<CommandSender> context, final String input) {
+        return resourcePacks.stream().map(ResourcePack::getKey).toList();
     }
 
     public List<ResourcePack> getResourcePacks() {

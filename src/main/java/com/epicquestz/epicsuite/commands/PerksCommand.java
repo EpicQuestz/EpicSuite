@@ -1,11 +1,5 @@
 package com.epicquestz.epicsuite.commands;
 
-import co.aikar.commands.BaseCommand;
-import co.aikar.commands.annotation.CommandAlias;
-import co.aikar.commands.annotation.CommandCompletion;
-import co.aikar.commands.annotation.Default;
-import co.aikar.commands.annotation.Description;
-import co.aikar.commands.annotation.Values;
 import com.epicquestz.epicsuite.EpicSuite;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -13,10 +7,15 @@ import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
+import org.incendo.cloud.annotations.Argument;
+import org.incendo.cloud.annotations.Command;
+import org.incendo.cloud.annotations.CommandDescription;
+import org.incendo.cloud.annotations.suggestion.Suggestions;
+import org.incendo.cloud.context.CommandContext;
 
-@CommandAlias("perks|perk")
-@Description("Sends you a list of perks for a specific rank")
-public class PerksCommand extends BaseCommand {
+import java.util.List;
+
+public class PerksCommand {
 
     private static final String CONFIGURATION_ROOT = "perks";
 
@@ -24,16 +23,12 @@ public class PerksCommand extends BaseCommand {
 
     public PerksCommand(final EpicSuite plugin) {
         this.plugin = plugin;
-        final ConfigurationSection perksSection = plugin.getConfig().getConfigurationSection(CONFIGURATION_ROOT);
-        if (perksSection == null) return;
-        plugin.getCommandManager().getCommandCompletions().registerAsyncCompletion("perkable-ranks", context ->
-            perksSection.getKeys(false)
-        );
     }
 
-    @Default
+    @Command("perks|perk")
+    @CommandDescription("Sends you a list of perks for a specific rank")
     public void onCommand(final CommandSender commandSender) {
-        final ConfigurationSection perksSection = plugin.getConfig().getConfigurationSection(CONFIGURATION_ROOT);
+        final ConfigurationSection perksSection = perksSection();
         if (perksSection == null) return;
         commandSender.sendMessage("");
         commandSender.sendMessage("§e§lList of all ranks with perks:");
@@ -51,16 +46,30 @@ public class PerksCommand extends BaseCommand {
         commandSender.sendMessage("");
     }
 
-    @Default
-    @CommandCompletion("@perkable-ranks")
-    public void onPerk(final CommandSender commandSender, @Values("@perkable-ranks") String rank) {
-        rank = capitalize(rank.toLowerCase());
-        final ConfigurationSection perksSection = plugin.getConfig().getConfigurationSection(CONFIGURATION_ROOT);
+    @Command("perks|perk <rank>")
+    @CommandDescription("Sends you a list of perks for a specific rank")
+    public void onPerk(final CommandSender commandSender, @Argument(value = "rank", suggestions = "perkable-ranks") final String rank) {
+        final ConfigurationSection perksSection = perksSection();
         if (perksSection == null) return;
+        final String capitalized = capitalize(rank.toLowerCase());
+        if (!perksSection.isConfigurationSection(capitalized)) {
+            commandSender.sendMessage("§cThere is no rank called " + capitalized + ".");
+            return;
+        }
         commandSender.sendMessage("");
-        commandSender.sendMessage("§e§lPerks for " + rank + ":");
-        perksSection.getStringList(rank + ".perks").forEach(perk -> commandSender.sendMessage("§8 ✹ §b" + perk));
+        commandSender.sendMessage("§e§lPerks for " + capitalized + ":");
+        perksSection.getStringList(capitalized + ".perks").forEach(perk -> commandSender.sendMessage("§8 ✹ §b" + perk));
         commandSender.sendMessage("");
+    }
+
+    @Suggestions("perkable-ranks")
+    public List<String> perkableRanks(final CommandContext<CommandSender> context, final String input) {
+        final ConfigurationSection perksSection = perksSection();
+        return perksSection == null ? List.of() : List.copyOf(perksSection.getKeys(false));
+    }
+
+    private ConfigurationSection perksSection() {
+        return plugin.getConfig().getConfigurationSection(CONFIGURATION_ROOT);
     }
 
     private String capitalize(String string) {

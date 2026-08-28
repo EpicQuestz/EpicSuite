@@ -1,18 +1,14 @@
 package com.epicquestz.epicsuite.commands;
 
-import co.aikar.commands.BaseCommand;
-import co.aikar.commands.annotation.CommandAlias;
-import co.aikar.commands.annotation.CommandPermission;
-import co.aikar.commands.annotation.Description;
-import co.aikar.commands.annotation.Subcommand;
 import com.epicquestz.epicsuite.EpicSuite;
 import com.epicquestz.epicsuite.events.ConfigurationReloadEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
+import org.incendo.cloud.annotations.Command;
+import org.incendo.cloud.annotations.CommandDescription;
+import org.incendo.cloud.annotations.Permission;
 
-@CommandAlias("epicsuite")
-@CommandPermission("epicsuite.command")
-public class ReloadCommand extends BaseCommand {
+public class ReloadCommand {
 
     private final EpicSuite plugin;
 
@@ -20,9 +16,9 @@ public class ReloadCommand extends BaseCommand {
         this.plugin = plugin;
     }
 
-    @Subcommand("reloadconfig|reload")
-    @CommandPermission("epicsuite.reload")
-    @Description("Reload and applies configuration changes")
+    @Command("epicsuite reloadconfig|reload")
+    @Permission(value = {"epicsuite.command", "epicsuite.reload"}, mode = Permission.Mode.ALL_OF)
+    @CommandDescription("Reload and applies configuration changes")
     public void onReloadConfig(final CommandSender commandSender) {
         plugin.reloadConfig();
         Bukkit.getPluginManager().callEvent(new ConfigurationReloadEvent(commandSender));

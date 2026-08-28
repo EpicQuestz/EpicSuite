@@ -1,15 +1,11 @@
 package com.epicquestz.epicsuite.commands;
 
-import co.aikar.commands.BaseCommand;
-import co.aikar.commands.annotation.CommandAlias;
-import co.aikar.commands.annotation.Default;
-import co.aikar.commands.annotation.Description;
 import com.epicquestz.epicsuite.EpicSuite;
 import org.bukkit.command.CommandSender;
+import org.incendo.cloud.annotations.Command;
+import org.incendo.cloud.annotations.CommandDescription;
 
-@CommandAlias("donate|donation")
-@Description("Sends you the url to the donation page")
-public class DonateCommand extends BaseCommand {
+public class DonateCommand {
 
     private static final String DONATION_URL_PATH = "donationurl";
 
@@ -19,7 +15,8 @@ public class DonateCommand extends BaseCommand {
         this.plugin = plugin;
     }
 
-    @Default
+    @Command("donate|donation")
+    @CommandDescription("Sends you the url to the donation page")
     public void onCommand(final CommandSender commandSender) {
         commandSender.sendMessage("");
         commandSender.sendMessage("§e§lSupport us on:");

@@ -1,15 +1,11 @@
 package com.epicquestz.epicsuite.commands;
 
-import co.aikar.commands.BaseCommand;
-import co.aikar.commands.annotation.CommandAlias;
-import co.aikar.commands.annotation.Default;
-import co.aikar.commands.annotation.Description;
 import com.epicquestz.epicsuite.EpicSuite;
 import org.bukkit.command.CommandSender;
+import org.incendo.cloud.annotations.Command;
+import org.incendo.cloud.annotations.CommandDescription;
 
-@CommandAlias("apply|promote|promotion")
-@Description("Gives one the URL to the builder promotion application")
-public class ApplyCommand extends BaseCommand {
+public class ApplyCommand {
 
     private static final String APPLY_URL_PATH = "applyurl";
 
@@ -19,7 +15,8 @@ public class ApplyCommand extends BaseCommand {
         this.plugin = plugin;
     }
 
-    @Default
+    @Command("apply|promote|promotion")
+    @CommandDescription("Gives one the URL to the builder promotion application")
     public void onCommand(final CommandSender commandSender) {
         commandSender.sendMessage("");
         commandSender.sendMessage("§e§lLearn how to apply for Builder:");

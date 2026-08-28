@@ -8,4 +8,4 @@ website: www.stealwonders.de
 softdepend: [LuckPerms, Votifier]
 
 commands:
-  # handled by the Aikar annotation command framework (ACF).
+  # handled by the Cloud command framework.

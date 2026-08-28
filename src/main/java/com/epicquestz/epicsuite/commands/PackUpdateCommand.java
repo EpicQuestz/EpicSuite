@@ -1,11 +1,5 @@
 package com.epicquestz.epicsuite.commands;
 
-import co.aikar.commands.BaseCommand;
-import co.aikar.commands.annotation.CommandAlias;
-import co.aikar.commands.annotation.CommandCompletion;
-import co.aikar.commands.annotation.CommandPermission;
-import co.aikar.commands.annotation.Description;
-import co.aikar.commands.annotation.Subcommand;
 import com.epicquestz.epicsuite.EpicSuite;
 import com.epicquestz.epicsuite.resourcepack.PackTracker;
 import com.epicquestz.epicsuite.resourcepack.PackValidator;
@@ -17,10 +11,12 @@ import org.bukkit.configuration.Configuration;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerResourcePackStatusEvent;
+import org.incendo.cloud.annotations.Argument;
+import org.incendo.cloud.annotations.Command;
+import org.incendo.cloud.annotations.CommandDescription;
+import org.incendo.cloud.annotations.Permission;
 
-@CommandAlias("epicsuite")
-@CommandPermission("epicsuite.command")
-public class PackUpdateCommand extends BaseCommand {
+public class PackUpdateCommand {
 
     private static final String PACK_UPDATE_PATH = "packupdate";
     private static final String RESOURCE_PACK_PATH = "resourcepacks";
@@ -31,11 +27,10 @@ public class PackUpdateCommand extends BaseCommand {
         this.plugin = plugin;
     }
 
-    @Subcommand("packupdate|updatepack")
-    @CommandPermission("epicsuite.packupdate")
-    @Description("Update and applies resource pack changes")
-    @CommandCompletion("@resourcepack")
-    public void onReloadConfig(final CommandSender commandSender, final ResourcePack resourcePack, final String hash) {
+    @Command("epicsuite packupdate|updatepack <pack> <hash>")
+    @Permission(value = {"epicsuite.command", "epicsuite.packupdate"}, mode = Permission.Mode.ALL_OF)
+    @CommandDescription("Update and applies resource pack changes")
+    public void onPackUpdate(final CommandSender commandSender, @Argument("pack") final ResourcePack resourcePack, @Argument("hash") final String hash) {
         if (!(commandSender instanceof ConsoleCommandSender)) {
             commandSender.sendMessage("§cYou must be a console to execute this command.");
             return;

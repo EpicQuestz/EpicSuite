@@ -1,16 +1,12 @@
 package com.epicquestz.epicsuite.commands;
 
-import co.aikar.commands.BaseCommand;
-import co.aikar.commands.annotation.CommandAlias;
-import co.aikar.commands.annotation.Default;
-import co.aikar.commands.annotation.Description;
 import com.epicquestz.epicsuite.EpicSuite;
 import com.epicquestz.epicsuite.chat.ChatNotification;
 import org.bukkit.entity.Player;
+import org.incendo.cloud.annotations.Command;
+import org.incendo.cloud.annotations.CommandDescription;
 
-@CommandAlias("chatnotification|notification|chatping")
-@Description("Toggles the chat notifier on / off")
-public class NotificationCommand extends BaseCommand {
+public class NotificationCommand {
 
     private final EpicSuite plugin;
 
@@ -18,7 +14,8 @@ public class NotificationCommand extends BaseCommand {
         this.plugin = plugin;
     }
 
-    @Default
+    @Command("chatnotification|notification|chatping")
+    @CommandDescription("Toggles the chat notifier on / off")
     public void onCommand(final Player player) {
         final ChatNotification chatNotifier = plugin.getChatNotifier();
         if (chatNotifier.isSubscriber(player.getUniqueId())) {

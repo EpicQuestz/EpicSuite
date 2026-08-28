@@ -1,9 +1,5 @@
 package com.epicquestz.epicsuite.commands;
 
-import co.aikar.commands.BaseCommand;
-import co.aikar.commands.annotation.CommandAlias;
-import co.aikar.commands.annotation.CommandPermission;
-import co.aikar.commands.annotation.Description;
 import com.epicquestz.epicsuite.storage.StorageFile;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -13,11 +9,17 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.incendo.cloud.annotation.specifier.Greedy;
+import org.incendo.cloud.annotations.Argument;
+import org.incendo.cloud.annotations.Command;
+import org.incendo.cloud.annotations.CommandDescription;
+import org.incendo.cloud.annotations.Permission;
 
 import java.util.Objects;
 
-@CommandPermission("epicsuite.donatormessage")
-public class DonatorMessageCommands extends BaseCommand implements Listener {
+public class DonatorMessageCommands implements Listener {
+
+    private static final String PERMISSION = "epicsuite.donatormessage";
 
     private final StorageFile storage;
 
@@ -25,9 +27,10 @@ public class DonatorMessageCommands extends BaseCommand implements Listener {
         this.storage = storage;
     }
 
-    @CommandAlias("setjoinmessage")
-    @Description("Set your custom join message for when you join the server")
-    public void onSetJoinMessage(final Player player, final String message) {
+    @Command("setjoinmessage <message>")
+    @Permission(PERMISSION)
+    @CommandDescription("Set your custom join message for when you join the server")
+    public void onSetJoinMessage(final Player player, @Argument("message") @Greedy final String message) {
         if (message.contains(player.getName())) {
             storage.setPlayerJoinMessage(player, message);
             player.sendMessage("§dSet join message to: " + message);
@@ -36,16 +39,18 @@ public class DonatorMessageCommands extends BaseCommand implements Listener {
         }
     }
 
-    @CommandAlias("deljoinmessage")
-    @Description("Delete your custom join message")
+    @Command("deljoinmessage")
+    @Permission(PERMISSION)
+    @CommandDescription("Delete your custom join message")
     public void onDelJoinMessage(final Player player) {
         storage.deletePlayerJoinMessage(player);
         player.sendMessage("§dRemoved join message.");
     }
 
-    @CommandAlias("setleavemessage")
-    @Description("Set your custom leave message for when you join the server")
-    public void onSetLeaveMessage(final Player player, final String message) {
+    @Command("setleavemessage <message>")
+    @Permission(PERMISSION)
+    @CommandDescription("Set your custom leave message for when you join the server")
+    public void onSetLeaveMessage(final Player player, @Argument("message") @Greedy final String message) {
         if (message.contains(player.getName())) {
             storage.setPlayerLeaveMessage(player, message);
             player.sendMessage("§dSet leave message to: " + message);
@@ -54,8 +59,9 @@ public class DonatorMessageCommands extends BaseCommand implements Listener {
         }
     }
 
-    @CommandAlias("delleavemessage")
-    @Description("Delete your custom leave message")
+    @Command("delleavemessage")
+    @Permission(PERMISSION)
+    @CommandDescription("Delete your custom leave message")
     public void onDelLeaveMessage(final Player player) {
         storage.deletePlayerLeaveMessage(player);
         player.sendMessage("§dRemoved leave message.");

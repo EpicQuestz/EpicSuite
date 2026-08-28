@@ -11,7 +11,8 @@ val pluginVersion: String by extra
 group = pluginGroup
 version = pluginVersion
 
-val acfVersion = "0.5.1-SNAPSHOT"
+val cloudVersion = "2.0.0"
+val cloudAnnotationsVersion = "2.1.0"
 val paperVersion = "1.20.4-R0.1-SNAPSHOT"
 val votifierVersion = "nuvotifier-2.7.3"
 val luckpermsVersion = "5.4"
@@ -24,11 +25,11 @@ repositories {
     mavenCentral()
     flatDir { dirs("libraries") } // NuVotifier
     maven("https://repo.papermc.io/repository/maven-public/") // Paper
-    maven("https://repo.aikar.co/content/groups/aikar/") // ACF
 }
 
 dependencies {
-    implementation("co.aikar:acf-paper:$acfVersion")
+    implementation("org.incendo:cloud-paper:$cloudVersion")
+    implementation("org.incendo:cloud-annotations:$cloudAnnotationsVersion")
     compileOnly("io.papermc.paper:paper-api:$paperVersion")
     compileOnly(":$votifierVersion") // https://github.com/NuVotifier/NuVotifier/issues/237
     compileOnly("net.luckperms:api:$luckpermsVersion")
@@ -51,8 +52,8 @@ spotless {
 
 tasks {
     shadowJar {
-        relocate("co.aikar.commands", "com.epicquestz.epicsuite.libs.acf")
-        relocate("co.aikar.locales", "com.epicquestz.epicsuite.libs.locales")
+        relocate("org.incendo.cloud", "com.epicquestz.epicsuite.libs.cloud")
+        relocate("io.leangen.geantyref", "com.epicquestz.epicsuite.libs.geantyref")
     }
 
     build {

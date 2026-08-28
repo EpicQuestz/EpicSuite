@@ -1,7 +1,5 @@
 package com.epicquestz.epicsuite;
 
-import co.aikar.commands.InvalidCommandArgument;
-import co.aikar.commands.PaperCommandManager;
 import com.epicquestz.epicsuite.autobroadcast.BroadcastTask;
 import com.epicquestz.epicsuite.chat.ChatHighlight;
 import com.epicquestz.epicsuite.chat.ChatNotification;
@@ -18,24 +16,25 @@ import com.epicquestz.epicsuite.commands.ReloadCommand;
 import com.epicquestz.epicsuite.commands.ResourcePackCommand;
 import com.epicquestz.epicsuite.commands.VoteCommand;
 import com.epicquestz.epicsuite.resourcepack.PackTracker;
-import com.epicquestz.epicsuite.resourcepack.ResourcePack;
 import com.epicquestz.epicsuite.scoreboard.TablistSorter;
 import com.epicquestz.epicsuite.storage.StorageFile;
 import com.epicquestz.epicsuite.tablist.TablistHandler;
 import com.epicquestz.epicsuite.vote.VoteListener;
 import net.luckperms.api.LuckPerms;
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.incendo.cloud.annotations.AnnotationParser;
+import org.incendo.cloud.bukkit.CloudBukkitCapabilities;
+import org.incendo.cloud.execution.ExecutionCoordinator;
+import org.incendo.cloud.paper.LegacyPaperCommandManager;
 
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 public final class EpicSuite extends JavaPlugin implements Listener {
-
-    private PaperCommandManager commandManager;
 
     private StorageFile storageFile;
 
@@ -52,8 +51,6 @@ public final class EpicSuite extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         // Plugin startup logic
-
-        commandManager = new PaperCommandManager(this);
 
         storageFile = new StorageFile(this);
 
@@ -79,8 +76,6 @@ public final class EpicSuite extends JavaPlugin implements Listener {
 
         registerListeners();
         setupAutoBroadcast();
-        registerCommandContexts();
-        registerCommandCompletions();
         registerCommands();
 
         fetchNotficationSubscribers();
@@ -121,42 +116,28 @@ public final class EpicSuite extends JavaPlugin implements Listener {
         Bukkit.getServer().getScheduler().runTaskTimer(this, broadcastTask, 0L, 20 * 60 * delay);
     }
 
-    private void registerCommandContexts() {
-        commandManager.getCommandContexts().registerContext(ResourcePack.class, context -> {
-            ResourcePack resourcePack = null;
-            final String arg = context.popFirstArg();
-            for (final ResourcePack pack : resourcePackCommand.getResourcePacks()) {
-                if (pack.getKey().equals(arg)) {
-                    resourcePack = pack;
-                }
-            }
-            if (resourcePack != null) {
-                return resourcePack;
-            } else {
-                throw new InvalidCommandArgument("This resource pack does not exist.", false);
-            }
-        });
-    }
-
-    private void registerCommandCompletions() {
-        commandManager.getCommandCompletions().registerAsyncCompletion("resourcepack", context ->
-            resourcePackCommand.getResourcePacks().stream().map(ResourcePack::getKey).collect(Collectors.toList())
-        );
-    }
-
     private void registerCommands() {
-        commandManager.registerCommand(new ApplyCommand(this));
-        commandManager.registerCommand(new ChatClearCommand());
-        commandManager.registerCommand(new DonateCommand(this));
-        commandManager.registerCommand(donatorMessageCommands);
-        commandManager.registerCommand(new EmojiCommands());
-        commandManager.registerCommand(new NotificationCommand(this));
-        commandManager.registerCommand(new PackUpdateCommand(this));
-        commandManager.registerCommand(new PerksCommand(this));
-        commandManager.registerCommand(new PingCommand());
-        commandManager.registerCommand(new ReloadCommand(this));
-        commandManager.registerCommand(resourcePackCommand);
-        commandManager.registerCommand(new VoteCommand(this));
+        final LegacyPaperCommandManager<CommandSender> commandManager =
+            LegacyPaperCommandManager.createNative(this, ExecutionCoordinator.simpleCoordinator());
+        if (commandManager.hasCapability(CloudBukkitCapabilities.NATIVE_BRIGADIER)) {
+            commandManager.registerBrigadier();
+        } else if (commandManager.hasCapability(CloudBukkitCapabilities.ASYNCHRONOUS_COMPLETION)) {
+            commandManager.registerAsynchronousCompletions();
+        }
+
+        final AnnotationParser<CommandSender> annotationParser = new AnnotationParser<>(commandManager, CommandSender.class);
+        annotationParser.parse(resourcePackCommand); // Registers the ResourcePack parser used by PackUpdateCommand below.
+        annotationParser.parse(new ApplyCommand(this));
+        annotationParser.parse(new ChatClearCommand());
+        annotationParser.parse(new DonateCommand(this));
+        annotationParser.parse(donatorMessageCommands);
+        annotationParser.parse(new EmojiCommands());
+        annotationParser.parse(new NotificationCommand(this));
+        annotationParser.parse(new PackUpdateCommand(this));
+        annotationParser.parse(new PerksCommand(this));
+        annotationParser.parse(new PingCommand());
+        annotationParser.parse(new ReloadCommand(this));
+        annotationParser.parse(new VoteCommand(this));
     }
 
     private void fetchNotficationSubscribers() {
@@ -165,10 +146,6 @@ public final class EpicSuite extends JavaPlugin implements Listener {
                 chatNotification.addSubscriber(UUID.fromString(string));
             }
         }
-    }
-
-    public PaperCommandManager getCommandManager() {
-        return commandManager;
     }
 
     public StorageFile getStorageFile() {
