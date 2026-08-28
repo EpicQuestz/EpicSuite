@@ -2,6 +2,7 @@ package com.epicquestz.epicsuite.commands;
 
 import com.epicquestz.epicsuite.EpicSuite;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.CommandSender;
 import org.incendo.cloud.annotations.Command;
@@ -20,8 +21,9 @@ public record DonateCommand(EpicSuite plugin) {
         final CommandSender sender = source.source();
         sender.sendMessage(Component.empty());
         sender.sendMessage(miniMessage().deserialize("<yellow><bold>Support us on:"));
+        final String url = plugin.getConfig().getString(DONATION_URL_PATH, "");
         sender.sendMessage(Component.text(" ✹ ", NamedTextColor.DARK_GRAY)
-            .append(Component.text(plugin.getConfig().getString(DONATION_URL_PATH, ""), NamedTextColor.AQUA)));
+            .append(Component.text(url, NamedTextColor.AQUA).clickEvent(url.isBlank() ? null : ClickEvent.openUrl(url))));
         sender.sendMessage(Component.empty());
     }
 

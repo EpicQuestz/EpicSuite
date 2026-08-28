@@ -2,6 +2,7 @@ package com.epicquestz.epicsuite.commands;
 
 import com.epicquestz.epicsuite.EpicSuite;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.CommandSender;
 import org.incendo.cloud.annotations.Command;
@@ -21,7 +22,8 @@ public record VoteCommand(EpicSuite plugin) {
         sender.sendMessage(Component.empty());
         sender.sendMessage(miniMessage().deserialize("<yellow><bold>Vote for EpicQuestz at:"));
         plugin.getConfig().getStringList(VOTE_LINKS_PATH).forEach(link -> sender.sendMessage(
-            Component.text(" ✹ ", NamedTextColor.DARK_GRAY).append(Component.text(link, NamedTextColor.AQUA))));
+            Component.text(" ✹ ", NamedTextColor.DARK_GRAY)
+                .append(Component.text(link, NamedTextColor.AQUA).clickEvent(link.isBlank() ? null : ClickEvent.openUrl(link)))));
         sender.sendMessage(Component.empty());
     }
 
