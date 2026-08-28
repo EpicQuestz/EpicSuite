@@ -11,8 +11,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 
-import java.util.Locale;
-
 /**
  * Plays a sound for subscribed players whenever their name is mentioned in chat.
  */
@@ -22,10 +20,11 @@ public record ChatNotification(StorageFile storage) implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onChat(final AsyncChatEvent event) {
-        final String message = PlainTextComponentSerializer.plainText().serialize(event.message()).toLowerCase(Locale.ROOT);
+        final String message = PlainTextComponentSerializer.plainText().serialize(event.message());
         for (final Player player : Bukkit.getOnlinePlayers()) {
             if (player.equals(event.getPlayer())) continue;
-            if (message.contains(player.getName().toLowerCase(Locale.ROOT)) && storage.isSubscriber(player.getUniqueId())) {
+            // Uses the same matching as the highlight, so a player is never pinged without seeing their name light up.
+            if (storage.isSubscriber(player.getUniqueId()) && ChatHighlight.isMentioned(message, player.getName())) {
                 player.playSound(PING);
             }
         }

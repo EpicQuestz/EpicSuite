@@ -26,6 +26,14 @@ class ChatHighlightTest {
     }
 
     @Test
+    void detectsMentionsTheSameWayItHighlightsThem() {
+        assertTrue(ChatHighlight.isMentioned("hey Steal", "Steal"));
+        assertTrue(ChatHighlight.isMentioned("STEAL!", "Steal"));
+        assertFalse(ChatHighlight.isMentioned("StealWonders is someone else", "Steal"));
+        assertFalse(ChatHighlight.isMentioned("look at epicquestz.com/Steal", "Steal"));
+    }
+
+    @Test
     void keepsTheMessageItself() {
         assertEquals("hey Steal", plainText("hey Steal", "Steal"));
     }

@@ -12,7 +12,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
-import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
@@ -23,23 +22,30 @@ public class ChatHighlight implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onChat(final AsyncChatEvent event) {
         Component message = event.message();
-        final String plain = PlainTextComponentSerializer.plainText().serialize(message).toLowerCase(Locale.ROOT);
+        final String plain = PlainTextComponentSerializer.plainText().serialize(message);
         for (final Player player : Bukkit.getOnlinePlayers()) {
-            if (plain.contains(player.getName().toLowerCase(Locale.ROOT))) {
+            if (isMentioned(plain, player.getName())) {
                 message = message.replaceText(highlight(player.getName()));
             }
         }
         event.message(message);
     }
 
+    static boolean isMentioned(final String message, final String name) {
+        return mentionPattern(name).matcher(message).find();
+    }
+
     static TextReplacementConfig highlight(final String name) {
-        // Matches the name case-insensitively, but not when it is glued to url or path characters (i.e. part of a link).
-        final Pattern pattern = Pattern.compile(
-            "(?<![\\w./@-])" + Pattern.quote(name) + "(?![\\w./@-])", Pattern.CASE_INSENSITIVE);
         return TextReplacementConfig.builder()
-            .match(pattern)
+            .match(mentionPattern(name))
             .replacement(Component.text(name, NamedTextColor.GOLD, TextDecoration.ITALIC))
             .build();
+    }
+
+    // Matches the name case-insensitively, but not when it is glued to url or path characters (i.e. part of a link).
+    private static Pattern mentionPattern(final String name) {
+        return Pattern.compile(
+            "(?<![\\w./@-])" + Pattern.quote(name) + "(?![\\w./@-])", Pattern.CASE_INSENSITIVE);
     }
 
 }
