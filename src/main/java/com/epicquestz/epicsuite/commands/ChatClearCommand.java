@@ -1,7 +1,8 @@
 package com.epicquestz.epicsuite.commands;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.incendo.cloud.annotations.Command;
@@ -17,7 +18,8 @@ public class ChatClearCommand {
         for (int i = 0; i < 100; i++) {
             Bukkit.broadcast(Component.empty());
         }
-        Bukkit.broadcast(LegacyComponentSerializer.legacyAmpersand().deserialize("§dThe chat was cleared by §l§n" + commandSender.getName()));
+        Bukkit.broadcast(Component.text("The chat was cleared by ", NamedTextColor.LIGHT_PURPLE)
+            .append(commandSender.name().decorate(TextDecoration.BOLD, TextDecoration.UNDERLINED)));
         Bukkit.broadcast(Component.empty());
         Bukkit.broadcast(Component.empty());
     }

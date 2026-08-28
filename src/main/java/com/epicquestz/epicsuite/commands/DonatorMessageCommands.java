@@ -17,9 +17,8 @@ import org.incendo.cloud.annotations.Permission;
 
 import java.util.Objects;
 
+@Permission("epicsuite.donatormessage")
 public class DonatorMessageCommands implements Listener {
-
-    private static final String PERMISSION = "epicsuite.donatormessage";
 
     private final StorageFile storage;
 
@@ -28,7 +27,6 @@ public class DonatorMessageCommands implements Listener {
     }
 
     @Command("setjoinmessage <message>")
-    @Permission(PERMISSION)
     @CommandDescription("Set your custom join message for when you join the server")
     public void onSetJoinMessage(final Player player, @Argument("message") @Greedy final String message) {
         if (message.contains(player.getName())) {
@@ -40,7 +38,6 @@ public class DonatorMessageCommands implements Listener {
     }
 
     @Command("deljoinmessage")
-    @Permission(PERMISSION)
     @CommandDescription("Delete your custom join message")
     public void onDelJoinMessage(final Player player) {
         storage.deletePlayerJoinMessage(player);
@@ -48,7 +45,6 @@ public class DonatorMessageCommands implements Listener {
     }
 
     @Command("setleavemessage <message>")
-    @Permission(PERMISSION)
     @CommandDescription("Set your custom leave message for when you join the server")
     public void onSetLeaveMessage(final Player player, @Argument("message") @Greedy final String message) {
         if (message.contains(player.getName())) {
@@ -60,7 +56,6 @@ public class DonatorMessageCommands implements Listener {
     }
 
     @Command("delleavemessage")
-    @Permission(PERMISSION)
     @CommandDescription("Delete your custom leave message")
     public void onDelLeaveMessage(final Player player) {
         storage.deletePlayerLeaveMessage(player);
