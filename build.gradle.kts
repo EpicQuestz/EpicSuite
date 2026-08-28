@@ -16,6 +16,7 @@ val cloudAnnotationsVersion = "2.1.0"
 val paperVersion = "1.21.11-R0.1-SNAPSHOT"
 val votifierVersion = "nuvotifier-2.7.3"
 val luckpermsVersion = "5.5"
+val essentialsVersion = "2.20.1"
 val junitVersion = "6.1.3"
 
 java {
@@ -26,6 +27,7 @@ repositories {
     mavenCentral()
     flatDir { dirs("libraries") } // NuVotifier
     maven("https://repo.papermc.io/repository/maven-public/") // Paper
+    maven("https://repo.essentialsx.net/releases/") // EssentialsX
 }
 
 dependencies {
@@ -34,6 +36,7 @@ dependencies {
     compileOnly("io.papermc.paper:paper-api:$paperVersion")
     compileOnly(":$votifierVersion") // https://github.com/NuVotifier/NuVotifier/issues/237
     compileOnly("net.luckperms:api:$luckpermsVersion")
+    compileOnly("net.essentialsx:EssentialsX:$essentialsVersion") { isTransitive = false } // Pulls in Bukkit and Adventure otherwise.
 
     testImplementation("io.papermc.paper:paper-api:$paperVersion")
     testImplementation(platform("org.junit:junit-bom:$junitVersion"))

@@ -38,7 +38,6 @@ public final class EpicSuite extends JavaPlugin {
     private TablistSorter tablistSorter;
     private ResourcePackCommand resourcePackCommand;
     private DonatorMessageCommands donatorMessageCommands;
-    private AfkTracker afkTracker;
 
     @Override
     public void onEnable() {
@@ -54,22 +53,17 @@ public final class EpicSuite extends JavaPlugin {
         tablistSorter.addPlayers(); // Adds players that are already on the server (on reload).
         resourcePackCommand = new ResourcePackCommand(this);
         donatorMessageCommands = new DonatorMessageCommands(storageFile);
-        afkTracker = new AfkTracker(this);
 
         registerListeners();
         registerCommands();
 
         getServer().getScheduler().runTaskTimer(this, new BroadcastTask(this), 0L, 20 * 60); // The task itself keeps track of the configured delay.
-        getServer().getScheduler().runTaskTimer(this, afkTracker, 0L, 20 * 10); // Checks for idle players every ten seconds.
     }
 
     @Override
     public void onDisable() {
         if (tablistSorter != null) {
             tablistSorter.removePlayers(); // Removes players that are still on the server (on reload).
-        }
-        if (afkTracker != null) {
-            afkTracker.clear();
         }
     }
 
@@ -81,7 +75,12 @@ public final class EpicSuite extends JavaPlugin {
         register(new PackTracker());
         register(tablistSorter);
         register(new TablistHandler(this));
-        register(afkTracker);
+
+        if (getServer().getPluginManager().getPlugin("Essentials") != null) {
+            register(new AfkTracker());
+        } else {
+            getComponentLogger().warn("EssentialsX not found! Cannot mark AFK players in the tablist.");
+        }
 
         if (getServer().getPluginManager().getPlugin("Votifier") != null) {
             register(new VoteListener());
