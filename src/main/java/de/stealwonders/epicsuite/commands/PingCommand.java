@@ -19,5 +19,5 @@ public class PingCommand extends BaseCommand {
         final String message = target != null ? "§d" + target.getPlayer().getName() + "'s ping is " +  target.getPlayer().spigot().getPing() + "ms" : "§dYour ping is " +  player.spigot().getPing() + "ms";
         player.sendMessage(message);
     }
-    
+
 }

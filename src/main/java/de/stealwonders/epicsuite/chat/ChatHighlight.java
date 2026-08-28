@@ -51,7 +51,7 @@ public class ChatHighlight implements Listener {
                 if (parts.length == 0) {
                     message = message.replaceAll(player.getName(), "§6§o" + player.getName());
                 }
-                
+
                 for (final String part : parts) {
 
                     // Searches if the text part has a color code defined somewhere
