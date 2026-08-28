@@ -1,5 +1,6 @@
 package com.epicquestz.epicsuite.commands;
 
+import com.epicquestz.epicsuite.Permissions;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.CommandSender;
@@ -11,7 +12,7 @@ import org.incendo.cloud.paper.util.sender.Source;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-@Permission("epicsuite.chat.emojis")
+@Permission(Permissions.EMOJIS)
 public class EmojiCommands {
 
     private static final Map<String, String> EMOJIS = new LinkedHashMap<>();

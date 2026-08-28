@@ -1,5 +1,6 @@
 package com.epicquestz.epicsuite.commands;
 
+import com.epicquestz.epicsuite.Permissions;
 import com.epicquestz.epicsuite.storage.StorageFile;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -15,7 +16,7 @@ import org.incendo.cloud.annotations.CommandDescription;
 import org.incendo.cloud.annotations.Permission;
 import org.incendo.cloud.paper.util.sender.PlayerSource;
 
-@Permission("epicsuite.donatormessage")
+@Permission(Permissions.DONATOR_MESSAGE)
 public record DonatorMessageCommands(StorageFile storage) implements Listener {
 
     @Command("setjoinmessage <message>")

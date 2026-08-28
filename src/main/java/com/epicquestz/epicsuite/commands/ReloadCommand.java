@@ -1,6 +1,7 @@
 package com.epicquestz.epicsuite.commands;
 
 import com.epicquestz.epicsuite.EpicSuite;
+import com.epicquestz.epicsuite.Permissions;
 import com.epicquestz.epicsuite.events.ConfigurationReloadEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -13,7 +14,7 @@ import org.incendo.cloud.paper.util.sender.Source;
 public record ReloadCommand(EpicSuite plugin) {
 
     @Command("epicsuite reloadconfig|reload")
-    @Permission(value = {"epicsuite.command", "epicsuite.reload"}, mode = Permission.Mode.ALL_OF)
+    @Permission(value = {Permissions.COMMAND, Permissions.RELOAD}, mode = Permission.Mode.ALL_OF)
     @CommandDescription("Reload and applies configuration changes")
     public void onReloadConfig(final Source source) {
         plugin.reloadConfig();

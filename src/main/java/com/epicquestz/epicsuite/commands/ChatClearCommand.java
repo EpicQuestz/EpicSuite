@@ -1,5 +1,6 @@
 package com.epicquestz.epicsuite.commands;
 
+import com.epicquestz.epicsuite.Permissions;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -12,7 +13,7 @@ import org.incendo.cloud.paper.util.sender.Source;
 public class ChatClearCommand {
 
     @Command("clearchat")
-    @Permission("epicsuite.clearchat")
+    @Permission(Permissions.CLEAR_CHAT)
     @CommandDescription("Clears the server chat")
     public void onCommand(final Source source) {
         for (int i = 0; i < 100; i++) {

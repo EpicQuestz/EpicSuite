@@ -1,6 +1,7 @@
 package com.epicquestz.epicsuite.commands;
 
 import com.epicquestz.epicsuite.EpicSuite;
+import com.epicquestz.epicsuite.Permissions;
 import com.epicquestz.epicsuite.resourcepack.PackTracker;
 import com.epicquestz.epicsuite.resourcepack.PackValidator;
 import com.epicquestz.epicsuite.resourcepack.ResourcePack;
@@ -25,7 +26,7 @@ public record PackUpdateCommand(EpicSuite plugin) {
     private static final String RESOURCE_PACK_PATH = "resourcepacks";
 
     @Command("epicsuite packupdate|updatepack <pack> <hash>")
-    @Permission(value = {"epicsuite.command", "epicsuite.packupdate"}, mode = Permission.Mode.ALL_OF)
+    @Permission(value = {Permissions.COMMAND, Permissions.PACK_UPDATE}, mode = Permission.Mode.ALL_OF)
     @CommandDescription("Update and applies resource pack changes")
     public void onPackUpdate(final ConsoleSource source, @Argument("pack") final ResourcePack resourcePack, @Argument("hash") final String hash) {
         final ConsoleCommandSender sender = source.source();
