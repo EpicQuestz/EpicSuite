@@ -11,7 +11,7 @@ val pluginVersion: String by extra
 group = pluginGroup
 version = pluginVersion
 
-val cloudVersion = "2.0.0"
+val cloudVersion = "2.0.1" // cloud-paper
 val cloudAnnotationsVersion = "2.1.0"
 val paperVersion = "1.21.11-R0.1-SNAPSHOT"
 val votifierVersion = "nuvotifier-2.7.3"
