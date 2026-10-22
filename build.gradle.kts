@@ -1,54 +1,97 @@
 plugins {
     id("java-library")
-    id("com.github.johnrengelman.shadow") version("8.1.1")
-}
-
-java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+    idea
+    id("com.gradleup.shadow") version "9.4.1"
+    id("com.diffplug.spotless") version "8.4.0"
 }
 
 val pluginGroup: String by extra
 val pluginVersion: String by extra
 
-val acfVersion = "0.5.1-SNAPSHOT"
-val cfVersion = "3.42.0"
-val paperVersion = "1.20.4-R0.1-SNAPSHOT"
-val votifierVersion = "nuvotifier-2.7.3"
-val luckpermsVersion = "5.4"
-
 group = pluginGroup
 version = pluginVersion
+
+val cloudVersion = "2.0.1" // cloud-paper
+val cloudAnnotationsVersion = "2.1.0"
+val paperVersion = "1.21.11-R0.1-SNAPSHOT"
+val votifierVersion = "nuvotifier-2.7.3"
+val luckpermsVersion = "5.5"
+val essentialsVersion = "2.20.1"
+val junitVersion = "6.1.3"
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
 
 repositories {
     mavenCentral()
     flatDir { dirs("libraries") } // NuVotifier
-    maven { url = uri("https://papermc.io/repo/repository/maven-public/") } // Paper
-    maven { url = uri("https://repo.aikar.co/content/groups/aikar/") } // ACF
+    maven("https://repo.papermc.io/repository/maven-public/") // Paper
+    maven("https://repo.essentialsx.net/releases/") // EssentialsX
 }
 
 dependencies {
-    implementation("co.aikar:acf-paper:$acfVersion")
-    implementation("org.checkerframework:checker-qual:$cfVersion")
+    implementation("org.incendo:cloud-paper:$cloudVersion")
+    implementation("org.incendo:cloud-annotations:$cloudAnnotationsVersion")
     compileOnly("io.papermc.paper:paper-api:$paperVersion")
     compileOnly(":$votifierVersion") // https://github.com/NuVotifier/NuVotifier/issues/237
     compileOnly("net.luckperms:api:$luckpermsVersion")
+    compileOnly("net.essentialsx:EssentialsX:$essentialsVersion") { isTransitive = false } // Pulls in Bukkit and Adventure otherwise.
+
+    testImplementation("io.papermc.paper:paper-api:$paperVersion")
+    testImplementation(platform("org.junit:junit-bom:$junitVersion"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-tasks.shadowJar {
-    relocate("co.aikar.commands", "de.stealwonders.epicsuite.acf")
+spotless {
+    java {
+        endWithNewline()
+        removeUnusedImports()
+        trimTrailingWhitespace()
+        leadingTabsToSpaces(4)
+    }
+
+    kotlinGradle {
+        endWithNewline()
+        leadingTabsToSpaces(4)
+        trimTrailingWhitespace()
+    }
 }
 
-tasks.build {
-    dependsOn(tasks.shadowJar)
+tasks {
+    shadowJar {
+        relocate("org.incendo.cloud", "com.epicquestz.epicsuite.libs.cloud")
+        relocate("io.leangen.geantyref", "com.epicquestz.epicsuite.libs.geantyref")
+    }
+
+    build {
+        dependsOn(spotlessApply)
+        dependsOn(shadowJar)
+    }
+
+    processResources {
+        val props = mapOf("version" to pluginVersion)
+        inputs.properties(props)
+        filesMatching("plugin.yml") {
+            expand(props)
+        }
+    }
+
+    test {
+        useJUnitPlatform()
+    }
+
+    withType<JavaCompile>().configureEach {
+        options.encoding = "UTF-8"
+        options.release = 21
+    }
 }
 
-tasks.withType<JavaCompile>().configureEach {
-    options.encoding = "UTF-8"
-    options.release.set(17)
-}
-
-tasks.processResources {
-    filesMatching("plugin.yml") {
-        expand("version" to version)
+// IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
+idea {
+    module {
+        isDownloadSources = true
+        isDownloadJavadoc = true
     }
 }

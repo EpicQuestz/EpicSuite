@@ -20,8 +20,9 @@ packupdate:
   baseurl: "https://downloads.epicquestz.com/files/ResourcePacks/autouploaded" # Base URL of the resource pack directory
 
 tablist:
-  header: "\n &2Epic&4Questz\n&7Welcome to the server {player}.\n" # Header of the tablist
-  footer: "\n   &7Visit our website at www.epicquestz.com   \n " # Footer of the tablist
+  # Header & footer of the tablist. Formatted with MiniMessage: https://docs.advntr.dev/minimessage/format
+  header: "\n <dark_green>Epic<dark_red>Questz\n<gray>Welcome to the server <player>.\n"
+  footer: "\n   <gray>Visit our website at www.epicquestz.com   \n "
 
 groups:
   creator:
@@ -34,12 +35,12 @@ groups:
     priority: 3
     color: GRAY
 
-# Messages that shall be broadcasted automatically every x minutes.
+# Messages that shall be broadcasted automatically every x minutes. Formatted with MiniMessage.
 autobroadcast:
   delay: 8
   messages:
-    - 'Want to join our build team & help us build Lord of The Rings maps? Read this article on how to apply for builder at &bhttps://tinyurl.com/y9jl6lyj'
-    - 'Consider voting for our server to help us get new players! Use &b/vote'
+    - 'Want to join our build team & help us build Lord of The Rings maps? Read this article on how to apply for builder at <aqua>https://tinyurl.com/y9jl6lyj'
+    - 'Consider voting for our server to help us get new players! Use <aqua>/vote'
 
 votelinks:
   - "https://www.planetminecraft.com/server/epicquestz/vote/"
@@ -47,6 +48,7 @@ votelinks:
 
 donationurl: "https://ko-fi.com/epicquestz"
 applyurl: "https://forums.epicquestz.com/t/-/179"
+mapurl: "https://map.epicquestz.com/"
 
 perks:
   Iron:
